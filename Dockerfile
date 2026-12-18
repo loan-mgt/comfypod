@@ -33,6 +33,10 @@ RUN uv pip install --system --break-system-packages \
         fi \
     done
 
+RUN wget -qO /usr/local/bin/cloudflared \
+      https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 && \
+    chmod +x /usr/local/bin/cloudflared
+
 COPY --chmod=755 startup.sh /app/startup.sh
 WORKDIR $COMFYUI_DIR
 EXPOSE 8888

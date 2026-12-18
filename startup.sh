@@ -9,6 +9,7 @@ set -euo pipefail
 # ./startup.sh --model "Comfy-Org/Wan_2.2_ComfyUI_Repackaged wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors"
 # ./startup.sh --hf-token "hf_xxx" --model "user/repo custom_lora.safetensors"
 # ./startup.sh --model "user/repo custom_lora.safetensors" --model "another/repo another_lora.safetensors"
+# ./startup.sh --tunnel          (or set ENABLE_TUNNEL=1) -> public HTTPS URL via Cloudflare quick tunnel
 #
 # Model Argument Format for --model: "repo_id filename"
 # NOTE: custom models are placed under models/loras/{filename}
@@ -17,6 +18,8 @@ set -euo pipefail
 HF="hf"
 
 PYTHON_BIN="python3"
+
+ENABLE_TUNNEL="${ENABLE_TUNNEL:-0}"
 
 export HF_XET_HIGH_PERFORMANCE=1
 
@@ -43,6 +46,10 @@ while [[ $# -gt 0 ]]; do
         --hf-token=*)
             HF_TOKEN_ARG="${1#*=}"
             [[ -n "$HF_TOKEN_ARG" ]] || { echo "Error: --hf-token requires a token value"; exit 1; }
+            shift
+            ;;
+        --tunnel)
+            ENABLE_TUNNEL=1
             shift
             ;;
         *) EXTRA_ARGS+=("$1"); shift ;;
@@ -114,6 +121,27 @@ fi
 echo "============================================================================"
 echo "Model check complete! Starting ComfyUI..."
 echo "============================================================================"
+
+start_tunnel() {
+    echo "Starting Cloudflare quick tunnel..."
+    cloudflared tunnel --no-autoupdate --url "http://localhost:8888" > /tmp/cloudflared.log 2>&1 &
+    local url=""
+    for _ in $(seq 1 30); do
+        url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/cloudflared.log | head -1 || true)
+        if [[ -n "$url" ]]; then
+            echo "============================================================================"
+            echo "TUNNEL URL: $url"
+            echo "============================================================================"
+            return
+        fi
+        sleep 1
+    done
+    echo "Tunnel URL not found, check /tmp/cloudflared.log"
+}
+
+if [[ "$ENABLE_TUNNEL" == "1" ]]; then
+    start_tunnel
+fi
 
 cd "$COMFYUI_DIR"
 exec "$PYTHON_BIN" main.py --listen 0.0.0.0 --port 8888 "${EXTRA_ARGS[@]}"

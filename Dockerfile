@@ -20,7 +20,10 @@ RUN git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git $COMFYUI_D
     git clone --depth 1 https://github.com/ltdrdata/ComfyUI-Manager $COMFYUI_DIR/custom_nodes/comfyui-manager && \
     git clone --depth 1 https://github.com/loan-mgt/hf-lora-loader.git $COMFYUI_DIR/custom_nodes/hf-lora-loader && \
     git clone --depth 1 https://github.com/MadiatorLabs/ComfyUI-RunpodDirect.git $COMFYUI_DIR/custom_nodes/ComfyUI-RunpodDirect && \
-    git clone --depth 1 https://github.com/lbouaraba/comfyui-krea2edit $COMFYUI_DIR/custom_nodes/comfyui-krea2edit
+    git clone --depth 1 https://github.com/lbouaraba/comfyui-krea2edit $COMFYUI_DIR/custom_nodes/comfyui-krea2edit && \
+    git clone --depth 1 https://github.com/veda-sparse/Veda-on-ComfyUI.git $COMFYUI_DIR/custom_nodes/veda-sparse-attention && \
+    git clone --depth 1 https://github.com/slahiri/ComfyUI-Workflow-Models-Downloader.git $COMFYUI_DIR/custom_nodes/comfyui-workflow-models-downloader && \
+    mkdir -p $COMFYUI_DIR/models/veda
 
 RUN uv pip install --system --break-system-packages \
         -r $COMFYUI_DIR/requirements.txt \
